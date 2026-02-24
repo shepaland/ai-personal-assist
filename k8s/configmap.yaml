@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: assistant-config
+  namespace: personal-assistant
+data:
+  K8S_NAMESPACE: personal-assistant
+  BOT_SUPERUSER_USER_ID: "0"
+  POLL_INTERVAL_SECONDS: "120"
+  DEEPSEEK_BASE_URL: https://api.deepseek.com
+  DEEPSEEK_MODEL: deepseek-chat
+  OWNER_TG_ALIASES: shepaland,shepalan
+  OWNER_EMAIL_ALIASES: a.shepelkin,shepelkin.a,alexey shepelkin,алексей шепелкин

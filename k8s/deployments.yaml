@@ -1,0 +1,179 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-bot
+  namespace: personal-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-bot
+  template:
+    metadata:
+      labels:
+        app: assistant-bot
+    spec:
+      serviceAccountName: assistant-sa
+      containers:
+      - name: bot
+        image: personal-assistant:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "-m", "personal_assistant.bot"]
+        envFrom:
+        - configMapRef:
+            name: assistant-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DATABASE_URL
+        - name: BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: BOT_TOKEN
+        - name: BOT_ALLOWLIST_USER_ID
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: BOT_ALLOWLIST_USER_ID
+        - name: BOT_SUPERUSER_USER_ID
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: BOT_SUPERUSER_USER_ID
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-telegram-ingestor
+  namespace: personal-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-telegram-ingestor
+  template:
+    metadata:
+      labels:
+        app: assistant-telegram-ingestor
+    spec:
+      serviceAccountName: assistant-sa
+      containers:
+      - name: worker
+        image: personal-assistant:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "-m", "personal_assistant.workers.telegram_ingestor"]
+        envFrom:
+        - configMapRef:
+            name: assistant-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DATABASE_URL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-telegram-reader-ingestor
+  namespace: personal-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-telegram-reader-ingestor
+  template:
+    metadata:
+      labels:
+        app: assistant-telegram-reader-ingestor
+    spec:
+      serviceAccountName: assistant-sa
+      containers:
+      - name: worker
+        image: personal-assistant:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "-m", "personal_assistant.workers.telegram_reader_ingestor"]
+        envFrom:
+        - configMapRef:
+            name: assistant-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DATABASE_URL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-email-ingestor
+  namespace: personal-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-email-ingestor
+  template:
+    metadata:
+      labels:
+        app: assistant-email-ingestor
+    spec:
+      serviceAccountName: assistant-sa
+      containers:
+      - name: worker
+        image: personal-assistant:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "-m", "personal_assistant.workers.email_ingestor"]
+        envFrom:
+        - configMapRef:
+            name: assistant-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DATABASE_URL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: assistant-task-processor
+  namespace: personal-assistant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: assistant-task-processor
+  template:
+    metadata:
+      labels:
+        app: assistant-task-processor
+    spec:
+      serviceAccountName: assistant-sa
+      containers:
+      - name: worker
+        image: personal-assistant:latest
+        imagePullPolicy: IfNotPresent
+        command: ["python", "-m", "personal_assistant.workers.task_processor"]
+        envFrom:
+        - configMapRef:
+            name: assistant-config
+        env:
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DATABASE_URL
+        - name: DEEPSEEK_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: DEEPSEEK_API_KEY
+        - name: BOT_ALLOWLIST_USER_ID
+          valueFrom:
+            secretKeyRef:
+              name: assistant-runtime
+              key: BOT_ALLOWLIST_USER_ID
